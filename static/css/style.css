@@ -538,6 +538,13 @@ a { color: inherit; text-decoration: none; }
 
 .legal-card li { margin-bottom: 0.4rem; }
 
+.legal-card a {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.legal-card a:hover { text-decoration: underline; }
+
 /* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
