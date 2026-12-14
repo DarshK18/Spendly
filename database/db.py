@@ -63,6 +63,10 @@ DEMO_EXPENSES = (
 )
 
 
+class DuplicateEmailError(Exception):
+    """Raised when a registration email already belongs to a user."""
+
+
 def get_db():
     """Return a SQLite connection with row access by name and FKs enforced."""
     conn = sqlite3.connect(DB_PATH)
@@ -117,5 +121,32 @@ def seed_db():
             rows,
         )
         conn.commit()
+    finally:
+        conn.close()
+
+
+def get_user_by_email(email):
+    """Return the user with this email (case-insensitive) or None."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email.strip().lower(),)
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def create_user(name, email, password_hash):
+    """Insert a user and return their id. Raises DuplicateEmailError."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email.strip().lower(), password_hash),
+        )
+        conn.commit()
+        return cursor.lastrowid
+    except sqlite3.IntegrityError as exc:
+        raise DuplicateEmailError(email) from exc
     finally:
         conn.close()
