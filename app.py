@@ -1,5 +1,7 @@
-from flask import Flask, redirect, render_template, request, url_for
-from werkzeug.security import generate_password_hash
+import os
+
+from flask import Flask, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from database.db import (
     DuplicateEmailError,
@@ -11,6 +13,10 @@ from database.db import (
 )
 
 app = Flask(__name__)
+
+# Sessions sign the auth cookie. Set SECRET_KEY in the environment for real
+# deployments; this fallback is for local development and tests only.
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
 
 
 # ------------------------------------------------------------------ #
@@ -55,6 +61,9 @@ def _validate_registration(form):
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if session.get("user_id"):
+        return redirect(url_for("landing"))
+
     if request.method == "POST":
         data, error = _validate_registration(request.form)
         if error is None:
@@ -82,9 +91,32 @@ def register():
     return render_template("register.html", name="", email="")
 
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    if session.get("user_id"):
+        return redirect(url_for("landing"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        if not email or not password:
+            error = "Please enter your email and password."
+        else:
+            user = get_user_by_email(email)
+            if user is None or not check_password_hash(
+                user["password_hash"], password
+            ):
+                error = "Invalid email or password."
+            else:
+                session.clear()
+                session["user_id"] = user["id"]
+                session["user_name"] = user["name"]
+                return redirect(url_for("landing"))
+
+        return render_template("login.html", error=error, email=email), 400
+
+    return render_template("login.html", email="")
 
 
 @app.route("/terms")
@@ -97,14 +129,15 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("landing"))
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/logout")
-def logout():
-    return "Logout — coming in Step 3"
-
 
 @app.route("/profile")
 def profile():
