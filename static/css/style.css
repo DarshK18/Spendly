@@ -283,11 +283,13 @@ a { color: inherit; text-decoration: none; }
     color: var(--ink-soft);
     padding: 0.65rem 1.5rem;
     border-radius: var(--radius-sm);
+    font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 500;
     border: 1px solid var(--border);
     transition: all 0.2s;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .btn-ghost:hover {
@@ -366,6 +368,69 @@ a { color: inherit; text-decoration: none; }
     font-size: 1rem;
     color: var(--ink-muted);
     margin-bottom: 2rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Video modal                                                         */
+/* ------------------------------------------------------------------ */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgba(15, 15, 15, 0.78);
+}
+
+.modal-overlay[hidden] { display: none; }
+
+.modal {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    background: var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    padding: 0.75rem;
+}
+
+.modal-video {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.modal-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: var(--radius-sm);
+}
+
+.modal-close {
+    position: absolute;
+    top: -2.25rem;
+    right: 0;
+    background: none;
+    border: none;
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.modal-close:hover { color: var(--accent-2); }
+
+@media (max-width: 600px) {
+    .modal-overlay { padding: 1rem; }
+    .modal-close { top: -2rem; right: 0.25rem; }
 }
 
 /* ------------------------------------------------------------------ */
