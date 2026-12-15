@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+    <div class="profile-container">
+
+        <div class="profile-header">
+            <h1 class="profile-title">Your profile</h1>
+            <p class="profile-subtitle">A snapshot of who you are and how you spend.</p>
+        </div>
+
+        <div class="profile-grid">
+
+            <aside class="profile-identity-card">
+                <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+                <h2 class="profile-name">{{ user.name }}</h2>
+                <p class="profile-email">{{ user.email }}</p>
+                <p class="profile-meta">Member since {{ user.member_since }}</p>
+            </aside>
+
+            <div class="profile-main">
+
+                <ul class="profile-stats">
+                    {% for stat in stats %}
+                    <li class="profile-stat-card">
+                        <span class="profile-stat-label">{{ stat.label }}</span>
+                        <span class="profile-stat-value">{{ stat.value }}</span>
+                        <span class="profile-stat-hint">{{ stat.hint }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <section class="profile-panel">
+                    <h2 class="profile-panel-title">Recent transactions</h2>
+                    <div class="profile-table-scroll">
+                        <table class="profile-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col" class="profile-amount-cell">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in transactions %}
+                                <tr>
+                                    <td class="profile-date-cell">{{ item.date }}</td>
+                                    <td class="profile-description-cell">{{ item.description }}</td>
+                                    <td><span class="profile-category-badge">{{ item.category }}</span></td>
+                                    <td class="profile-amount-cell">{{ item.amount }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="profile-panel">
+                    <h2 class="profile-panel-title">Spending by category</h2>
+                    <ul class="profile-breakdown">
+                        {% for row in breakdown %}
+                        <li class="profile-breakdown-row">
+                            <span class="profile-breakdown-label">{{ row.category }}</span>
+                            <span class="profile-breakdown-amount">{{ row.amount }}</span>
+                            <span class="profile-breakdown-track">
+                                <span class="profile-breakdown-bar {{ row.width_class }}"></span>
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
