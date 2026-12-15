@@ -208,6 +208,40 @@ def test_profile_empty_state_for_new_account(client):
     assert b"Spending by category" not in html
 
 
+def test_profile_date_range_filtering(client):
+    uid = _user_id(DEMO_EMAIL)
+    # Insert expense with specific date
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description)"
+            " VALUES (?, ?, ?, ?, ?)",
+            (uid, 5000, "Travel", "2026-06-15", "Summer trip"),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    _login(client)
+
+    # Filter for June 2026 trip only
+    response = client.get("/profile?start_date=2026-06-01&end_date=2026-06-30")
+    html = response.data
+
+    assert b"Summer trip" in response.data
+    assert "₹5,000".encode() in html
+    # Demo seed expenses (e.g. Running shoes ₹1,250) should not appear in June filter
+    assert b"Running shoes" not in html
+
+    # Filter for non-matching range
+    response_empty = client.get("/profile?start_date=2020-01-01&end_date=2020-01-31")
+    assert b"Summer trip" not in response_empty.data
+    assert b"No expenses yet." in response_empty.data
+    assert b'name="start_date" value="2020-01-01"' in response_empty.data
+    assert b'name="end_date" value="2020-01-31"' in response_empty.data
+
+
+
 def test_profile_deleted_user_session_redirects_to_login(client):
     with client.session_transaction() as sess:
         sess["user_id"] = 9999

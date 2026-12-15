@@ -16,6 +16,23 @@
             <p class="profile-subtitle">A snapshot of who you are and how you spend.</p>
         </div>
 
+        <form method="GET" action="{{ url_for('profile') }}" class="profile-filter-form">
+            <div class="profile-filter-group">
+                <label for="start_date" class="profile-filter-label">From</label>
+                <input type="date" id="start_date" name="start_date" value="{{ start_date }}" class="profile-filter-input">
+            </div>
+            <div class="profile-filter-group">
+                <label for="end_date" class="profile-filter-label">To</label>
+                <input type="date" id="end_date" name="end_date" value="{{ end_date }}" class="profile-filter-input">
+            </div>
+            <div class="profile-filter-actions">
+                <button type="submit" class="profile-filter-btn">Filter</button>
+                {% if start_date or end_date %}
+                <a href="{{ url_for('profile') }}" class="profile-filter-reset">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+
         <div class="profile-grid">
 
             <aside class="profile-identity-card">
