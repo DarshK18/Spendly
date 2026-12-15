@@ -1,10 +1,13 @@
 /* ------------------------------------------------------------------ */
 /* Profile page                                                        */
-/* All colours come from the variables declared in style.css.          */
+/*                                                                     */
+/* Follows .opencode/skills/SKILL.md: 8px spacing grid, type scale of  */
+/* 12/14/16/20/24/32px, tokens from style.css only (no hex values),    */
+/* border-only surfaces, and row hover instead of zebra striping.      */
 /* ------------------------------------------------------------------ */
 
 .profile-section {
-    padding: 3.5rem 2rem 4.5rem;
+    padding: 3rem 2rem 4rem;
     background: var(--paper);
 }
 
@@ -21,16 +24,17 @@
 
 .profile-title {
     font-family: var(--font-display);
-    font-size: 2.1rem;
+    font-size: 2rem;
     font-weight: 400;
+    line-height: 1.2;
     letter-spacing: -0.01em;
     color: var(--ink);
 }
 
 .profile-subtitle {
-    margin-top: 0.35rem;
+    margin-top: 0.5rem;
     color: var(--ink-muted);
-    font-size: 0.95rem;
+    font-size: 0.875rem;
 }
 
 /* Layout                                                              */
@@ -56,14 +60,13 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 2rem 1.5rem;
-    text-align: center;
-    box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04);
+    text-align: left;
 }
 
 .profile-avatar {
     width: 72px;
     height: 72px;
-    margin: 0 auto 1rem;
+    margin: 0 0 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -71,30 +74,31 @@
     background: var(--accent);
     color: var(--paper-card);
     font-family: var(--font-display);
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     letter-spacing: 0.02em;
 }
 
 .profile-name {
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     font-weight: 400;
+    line-height: 1.3;
     color: var(--ink);
 }
 
 .profile-email {
-    margin-top: 0.25rem;
-    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
     color: var(--ink-muted);
     overflow-wrap: anywhere;
 }
 
 .profile-meta {
-    margin-top: 0.9rem;
-    padding-top: 0.9rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--border-soft);
-    font-size: 0.8rem;
-    color: var(--ink-faint);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
 }
 
 /* Stats                                                               */
@@ -110,25 +114,25 @@
     background: var(--paper-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 1.1rem 1.15rem;
+    padding: 1rem 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.25rem;
     min-width: 0;
 }
 
 .profile-stat-label {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--ink-faint);
+    color: var(--ink-muted);
 }
 
 .profile-stat-value {
     font-family: var(--font-display);
-    font-size: 1.45rem;
-    line-height: 1.25;
+    font-size: 1.5rem;
+    line-height: 1.2;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -137,7 +141,7 @@
 }
 
 .profile-stat-hint {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
 }
 
@@ -152,10 +156,20 @@
 }
 
 .profile-panel-title {
-    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--ink);
     margin-bottom: 1rem;
+}
+
+.profile-panel-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--ink-muted);
 }
 
 /* Transactions table                                                  */
@@ -164,22 +178,32 @@
     overflow-x: auto;
 }
 
+.profile-table-scroll:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
 .profile-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
 }
 
 .profile-table th {
     text-align: left;
-    padding: 0 0.75rem 0.6rem;
-    font-size: 0.72rem;
+    padding: 0 0.75rem 0.5rem;
+    font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--ink-faint);
+    color: var(--ink-muted);
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
+}
+
+.profile-table th.profile-amount-cell {
+    text-align: right;
 }
 
 .profile-table td {
@@ -189,12 +213,16 @@
     vertical-align: middle;
 }
 
-.profile-table tbody tr:last-child td {
-    border-bottom: none;
+.profile-table tbody tr {
+    transition: background 0.15s;
 }
 
-.profile-table tbody tr:nth-child(even) {
-    background: var(--paper);
+.profile-table tbody tr:hover {
+    background: var(--paper-warm);
+}
+
+.profile-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .profile-date-cell {
@@ -221,8 +249,8 @@
 
 .profile-category-badge {
     display: inline-block;
-    padding: 0.15rem 0.55rem;
-    border-radius: var(--radius-sm);
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
     background: var(--accent-light);
     color: var(--accent);
     font-size: 0.75rem;
@@ -242,17 +270,17 @@
 .profile-breakdown-row {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 0.35rem 1rem;
+    gap: 0.5rem 1rem;
     align-items: center;
 }
 
 .profile-breakdown-label {
-    font-size: 0.88rem;
+    font-size: 0.875rem;
     color: var(--ink-soft);
 }
 
 .profile-breakdown-amount {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -261,7 +289,7 @@
     grid-column: 1 / -1;
     display: block;
     height: 8px;
-    border-radius: var(--radius-sm);
+    border-radius: 999px;
     background: var(--paper-warm);
     overflow: hidden;
 }
@@ -269,7 +297,7 @@
 .profile-breakdown-bar {
     display: block;
     height: 100%;
-    border-radius: var(--radius-sm);
+    border-radius: 999px;
     background: var(--accent);
     transition: width 0.2s;
 }
@@ -307,25 +335,11 @@
     .profile-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    .profile-identity-card {
-        text-align: left;
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 0.15rem 1rem;
-        align-items: center;
-    }
-
-    .profile-avatar {
-        grid-row: span 3;
-        margin: 0;
-    }
-
-    .profile-meta {
-        margin-top: 0;
-        padding-top: 0;
-        border-top: none;
-        grid-column: 2;
+@media (max-width: 768px) {
+    .profile-table {
+        min-width: 560px;
     }
 }
 
@@ -339,6 +353,12 @@
     }
 
     .profile-panel {
-        padding: 1.25rem;
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .profile-stats {
+        grid-template-columns: 1fr;
     }
 }

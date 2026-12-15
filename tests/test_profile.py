@@ -111,6 +111,24 @@ def test_profile_markup_has_no_inline_styles(client):
     assert b'style="' not in html
 
 
+def test_profile_amount_header_uses_rupee_label(client):
+    html = _profile_html(client)
+
+    assert "Amount (₹)".encode() in html
+    assert b"Amount ($)" not in html
+
+
+def test_profile_css_follows_design_system(app):
+    css_path = Path(app.root_path) / "static" / "css" / "profile.css"
+    css = css_path.read_text(encoding="utf-8")
+
+    assert "tbody tr:hover" in css
+    assert "nth-child(even)" not in css
+    assert "0.72rem" not in css
+    assert "999px" in css
+    assert "th.profile-amount-cell" in css
+
+
 def test_profile_css_uses_variables_only(app):
     css_path = Path(app.root_path) / "static" / "css" / "profile.css"
     css = css_path.read_text(encoding="utf-8")
