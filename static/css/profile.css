@@ -16,6 +16,83 @@
     margin: 0 auto;
 }
 
+/* Date Filter Form */
+
+.profile-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+}
+
+.profile-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.profile-filter-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.profile-filter-input {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+}
+
+.profile-filter-input:focus {
+    border-color: var(--accent);
+}
+
+.profile-filter-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.profile-filter-btn {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--paper-card);
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.profile-filter-btn:hover {
+    opacity: 0.9;
+}
+
+.profile-filter-reset {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.profile-filter-reset:hover {
+    color: var(--ink);
+}
+
 /* Header                                                              */
 
 .profile-header {

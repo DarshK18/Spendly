@@ -217,7 +217,10 @@ def profile():
 
     session["user_name"] = user["name"]
 
-    summary = get_summary_stats(user_id)
+    start_date = request.args.get("start_date", "").strip() or None
+    end_date = request.args.get("end_date", "").strip() or None
+
+    summary = get_summary_stats(user_id, start_date=start_date, end_date=end_date)
 
     top_hint = (
         _format_inr(summary["top_total"])
@@ -258,12 +261,12 @@ def profile():
             "amount": row["amount"],
             "width_class": _bar_width_class(row["amount"], summary["total_spent"]),
         }
-        for row in get_category_breakdown(user_id)
+        for row in get_category_breakdown(user_id, start_date=start_date, end_date=end_date)
     ]
 
     transactions = [
         {**row, "date": _short_date(row["date"])}
-        for row in get_recent_transactions(user_id, limit=10)
+        for row in get_recent_transactions(user_id, limit=10, start_date=start_date, end_date=end_date)
     ]
 
     return render_template(
@@ -277,6 +280,8 @@ def profile():
         stats=stats,
         transactions=transactions,
         breakdown=breakdown,
+        start_date=start_date or "",
+        end_date=end_date or "",
     )
 
 
