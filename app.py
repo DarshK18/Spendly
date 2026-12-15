@@ -7,13 +7,16 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from database.db import (
     DuplicateEmailError,
     create_user,
-    get_category_totals,
-    get_expense_summary,
-    get_recent_expenses,
     get_user_by_email,
-    get_user_by_id,
     init_db,
     seed_db,
+)
+
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id as query_get_user_by_id,
 )
 
 app = Flask(__name__)
@@ -207,26 +210,25 @@ def profile():
     if not user_id:
         return redirect(url_for("login"))
 
-    user = get_user_by_id(user_id)
+    user = query_get_user_by_id(user_id)
     if user is None:
         session.clear()
         return redirect(url_for("login"))
 
     session["user_name"] = user["name"]
 
-    summary = get_expense_summary(user_id)
-    categories = get_category_totals(user_id)
+    summary = get_summary_stats(user_id)
 
     top_hint = (
         _format_inr(summary["top_total"])
-        if summary["top_category"]
+        if summary["top_category"] and summary["top_category"] != "—"
         else "No spending yet"
     )
 
     stats = (
         {
             "label": "Total spent",
-            "value": summary["total"],
+            "value": summary["total_spent"],
             "money": True,
             "hint": "All time",
         },
@@ -238,13 +240,13 @@ def profile():
         },
         {
             "label": "Transactions",
-            "value": summary["count"],
+            "value": summary["transaction_count"],
             "money": False,
             "hint": "Recorded",
         },
         {
             "label": "Top category",
-            "value": summary["top_category"] or "—",
+            "value": summary["top_category"],
             "money": False,
             "hint": top_hint,
         },
@@ -252,16 +254,16 @@ def profile():
 
     breakdown = [
         {
-            "category": row["category"],
-            "amount": row["total"],
-            "width_class": _bar_width_class(row["total"], summary["total"]),
+            "category": row["name"],
+            "amount": row["amount"],
+            "width_class": _bar_width_class(row["amount"], summary["total_spent"]),
         }
-        for row in categories
+        for row in get_category_breakdown(user_id)
     ]
 
     transactions = [
-        {**dict(row), "date": _short_date(row["date"])}
-        for row in get_recent_expenses(user_id)
+        {**row, "date": _short_date(row["date"])}
+        for row in get_recent_transactions(user_id, limit=10)
     ]
 
     return render_template(
@@ -270,7 +272,7 @@ def profile():
             "initials": _initials(user["name"]),
             "name": user["name"],
             "email": user["email"],
-            "member_since": _member_since(user["created_at"]),
+            "member_since": user["member_since"],
         },
         stats=stats,
         transactions=transactions,
