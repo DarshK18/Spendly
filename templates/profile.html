@@ -31,12 +31,15 @@
                     {% for stat in stats %}
                     <li class="profile-stat-card">
                         <span class="profile-stat-label">{{ stat.label }}</span>
-                        <span class="profile-stat-value">{{ stat.value }}</span>
+                        <span class="profile-stat-value">
+                            {%- if stat.money %}{{ stat.value|inr }}{% else %}{{ stat.value }}{% endif -%}
+                        </span>
                         <span class="profile-stat-hint">{{ stat.hint }}</span>
                     </li>
                     {% endfor %}
                 </ul>
 
+                {% if breakdown %}
                 <section class="profile-panel">
                     <h2 class="profile-panel-title">
                         <svg class="profile-panel-icon" viewBox="0 0 24 24" fill="none"
@@ -65,9 +68,9 @@
                                 {% for item in transactions %}
                                 <tr>
                                     <td class="profile-date-cell">{{ item.date }}</td>
-                                    <td class="profile-description-cell">{{ item.description }}</td>
+                                    <td class="profile-description-cell">{{ item.description or "—" }}</td>
                                     <td><span class="profile-category-badge">{{ item.category }}</span></td>
-                                    <td class="profile-amount-cell">{{ item.amount }}</td>
+                                    <td class="profile-amount-cell">{{ item.amount|inr }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -90,7 +93,7 @@
                         {% for row in breakdown %}
                         <li class="profile-breakdown-row">
                             <span class="profile-breakdown-label">{{ row.category }}</span>
-                            <span class="profile-breakdown-amount">{{ row.amount }}</span>
+                            <span class="profile-breakdown-amount">{{ row.amount|inr }}</span>
                             <span class="profile-breakdown-track">
                                 <span class="profile-breakdown-bar {{ row.width_class }}" aria-hidden="true"></span>
                             </span>
@@ -98,6 +101,14 @@
                         {% endfor %}
                     </ul>
                 </section>
+                {% else %}
+                <div class="profile-empty">
+                    <p class="profile-empty-title">No expenses yet.</p>
+                    <p class="profile-empty-text">
+                        Once you add expenses, your spending summary will appear here.
+                    </p>
+                </div>
+                {% endif %}
 
             </div>
 
