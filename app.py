@@ -20,6 +20,71 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
 
 
 # ------------------------------------------------------------------ #
+# Profile demo data                                                   #
+# ------------------------------------------------------------------ #
+
+# Step 4 renders hardcoded data so the profile layout can be reviewed before
+# Step 5 wires it to `database/db.py`. Amounts are pre-formatted in INR so no
+# template filter is needed yet. Figures mirror the seeded demo expenses.
+PROFILE_DEMO_USER = {
+    "initials": "DU",
+    "name": "Demo User",
+    "email": "demo@spendly.com",
+    "member_since": "December 2026",
+}
+
+PROFILE_DEMO_STATS = (
+    {"label": "Total spent", "value": "₹5,718", "hint": "All time"},
+    {"label": "This month", "value": "₹5,718", "hint": "December"},
+    {"label": "Transactions", "value": "8", "hint": "Recorded"},
+    {"label": "Top category", "value": "Shopping", "hint": "₹2,499"},
+)
+
+PROFILE_DEMO_TRANSACTIONS = (
+    {
+        "date": "12 Dec",
+        "description": "Running shoes",
+        "category": "Shopping",
+        "amount": "₹2,499",
+    },
+    {
+        "date": "10 Dec",
+        "description": "Electricity bill",
+        "category": "Bills",
+        "amount": "₹1,250",
+    },
+    {
+        "date": "08 Dec",
+        "description": "Lunch with colleagues",
+        "category": "Food",
+        "amount": "₹450",
+    },
+    {
+        "date": "05 Dec",
+        "description": "Pharmacy",
+        "category": "Health",
+        "amount": "₹600",
+    },
+    {
+        "date": "02 Dec",
+        "description": "Metro card top-up",
+        "category": "Transport",
+        "amount": "₹120",
+    },
+)
+
+PROFILE_DEMO_BREAKDOWN = (
+    {"category": "Shopping", "amount": "₹2,499", "width_class": "bar-w-45"},
+    {"category": "Bills", "amount": "₹1,250", "width_class": "bar-w-20"},
+    {"category": "Food", "amount": "₹700", "width_class": "bar-w-10"},
+    {"category": "Health", "amount": "₹600", "width_class": "bar-w-10"},
+    {"category": "Entertainment", "amount": "₹399", "width_class": "bar-w-5"},
+    {"category": "Other", "amount": "₹150", "width_class": "bar-w-5"},
+    {"category": "Transport", "amount": "₹120", "width_class": "bar-w-5"},
+)
+
+
+# ------------------------------------------------------------------ #
 # Database                                                            #
 # ------------------------------------------------------------------ #
 
@@ -135,14 +200,23 @@ def logout():
     return redirect(url_for("landing"))
 
 
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    return render_template(
+        "profile.html",
+        user=PROFILE_DEMO_USER,
+        stats=PROFILE_DEMO_STATS,
+        transactions=PROFILE_DEMO_TRANSACTIONS,
+        breakdown=PROFILE_DEMO_BREAKDOWN,
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():
