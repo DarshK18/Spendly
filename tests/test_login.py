@@ -48,7 +48,7 @@ def test_demo_user_can_log_in(client):
     response = _login(client)
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].endswith("/profile")
 
     session = _session(client)
     assert session["user_name"] == "Demo User"

@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -6,8 +7,11 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from database.db import (
     DuplicateEmailError,
     create_user,
-    get_db,
+    get_category_totals,
+    get_expense_summary,
+    get_recent_expenses,
     get_user_by_email,
+    get_user_by_id,
     init_db,
     seed_db,
 )
@@ -20,68 +24,65 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
 
 
 # ------------------------------------------------------------------ #
-# Profile demo data                                                   #
+# Presentation helpers                                                #
 # ------------------------------------------------------------------ #
 
-# Step 4 renders hardcoded data so the profile layout can be reviewed before
-# Step 5 wires it to `database/db.py`. Amounts are pre-formatted in INR so no
-# template filter is needed yet. Figures mirror the seeded demo expenses.
-PROFILE_DEMO_USER = {
-    "initials": "DU",
-    "name": "Demo User",
-    "email": "demo@spendly.com",
-    "member_since": "December 2026",
-}
+def _format_inr(amount):
+    """Format a number as rupees with Indian digit grouping (₹1,25,000)."""
+    value = float(amount or 0)
+    whole, _, decimals = f"{abs(value):.2f}".partition(".")
+    head, tail = whole[:-3], whole[-3:]
+    groups = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        groups.insert(0, head)
+    grouped = ",".join(groups + [tail])
 
-PROFILE_DEMO_STATS = (
-    {"label": "Total spent", "value": "₹5,718", "hint": "All time"},
-    {"label": "This month", "value": "₹5,718", "hint": "December"},
-    {"label": "Transactions", "value": "8", "hint": "Recorded"},
-    {"label": "Top category", "value": "Shopping", "hint": "₹2,499"},
-)
+    if decimals == "00":
+        return f"₹{'-' if value < 0 else ''}{grouped}"
+    return f"₹{'-' if value < 0 else ''}{grouped}.{decimals}"
 
-PROFILE_DEMO_TRANSACTIONS = (
-    {
-        "date": "12 Dec",
-        "description": "Running shoes",
-        "category": "Shopping",
-        "amount": "₹2,499",
-    },
-    {
-        "date": "10 Dec",
-        "description": "Electricity bill",
-        "category": "Bills",
-        "amount": "₹1,250",
-    },
-    {
-        "date": "08 Dec",
-        "description": "Lunch with colleagues",
-        "category": "Food",
-        "amount": "₹450",
-    },
-    {
-        "date": "05 Dec",
-        "description": "Pharmacy",
-        "category": "Health",
-        "amount": "₹600",
-    },
-    {
-        "date": "02 Dec",
-        "description": "Metro card top-up",
-        "category": "Transport",
-        "amount": "₹120",
-    },
-)
 
-PROFILE_DEMO_BREAKDOWN = (
-    {"category": "Shopping", "amount": "₹2,499", "width_class": "bar-w-45"},
-    {"category": "Bills", "amount": "₹1,250", "width_class": "bar-w-20"},
-    {"category": "Food", "amount": "₹700", "width_class": "bar-w-10"},
-    {"category": "Health", "amount": "₹600", "width_class": "bar-w-10"},
-    {"category": "Entertainment", "amount": "₹399", "width_class": "bar-w-5"},
-    {"category": "Other", "amount": "₹150", "width_class": "bar-w-5"},
-    {"category": "Transport", "amount": "₹120", "width_class": "bar-w-5"},
-)
+def _initials(name):
+    """Return one or two uppercase initials for a display name."""
+    parts = name.split()
+    if not parts:
+        return "?"
+    if len(parts) == 1:
+        return parts[0][0].upper()
+    return (parts[0][0] + parts[-1][0]).upper()
+
+
+def _member_since(created_at):
+    """Turn a SQLite timestamp into 'December 2026'."""
+    try:
+        return datetime.strptime(created_at[:10], "%Y-%m-%d").strftime("%B %Y")
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _short_date(iso_date):
+    """Turn '2026-12-12' into '12 Dec'."""
+    try:
+        return datetime.strptime(iso_date, "%Y-%m-%d").strftime("%d %b")
+    except (TypeError, ValueError):
+        return iso_date
+
+
+def _bar_width_class(amount, total):
+    """Pick the nearest 5% width class for a category bar."""
+    total = float(total or 0)
+    if total <= 0:
+        return "bar-w-5"
+
+    percent = int(round(float(amount) / total * 100 / 5) * 5)
+    percent = max(5, min(100, percent))
+    return f"bar-w-{percent}"
+
+
+app.jinja_env.filters["inr"] = _format_inr
 
 
 # ------------------------------------------------------------------ #
@@ -177,7 +178,7 @@ def login():
                 session.clear()
                 session["user_id"] = user["id"]
                 session["user_name"] = user["name"]
-                return redirect(url_for("landing"))
+                return redirect(url_for("profile"))
 
         return render_template("login.html", error=error, email=email), 400
 
@@ -202,15 +203,78 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    if not session.get("user_id"):
+    user_id = session.get("user_id")
+    if not user_id:
         return redirect(url_for("login"))
+
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    session["user_name"] = user["name"]
+
+    summary = get_expense_summary(user_id)
+    categories = get_category_totals(user_id)
+
+    top_hint = (
+        _format_inr(summary["top_total"])
+        if summary["top_category"]
+        else "No spending yet"
+    )
+
+    stats = (
+        {
+            "label": "Total spent",
+            "value": summary["total"],
+            "money": True,
+            "hint": "All time",
+        },
+        {
+            "label": "This month",
+            "value": summary["month_total"],
+            "money": True,
+            "hint": datetime.now().strftime("%B"),
+        },
+        {
+            "label": "Transactions",
+            "value": summary["count"],
+            "money": False,
+            "hint": "Recorded",
+        },
+        {
+            "label": "Top category",
+            "value": summary["top_category"] or "—",
+            "money": False,
+            "hint": top_hint,
+        },
+    )
+
+    breakdown = [
+        {
+            "category": row["category"],
+            "amount": row["total"],
+            "width_class": _bar_width_class(row["total"], summary["total"]),
+        }
+        for row in categories
+    ]
+
+    transactions = [
+        {**dict(row), "date": _short_date(row["date"])}
+        for row in get_recent_expenses(user_id)
+    ]
 
     return render_template(
         "profile.html",
-        user=PROFILE_DEMO_USER,
-        stats=PROFILE_DEMO_STATS,
-        transactions=PROFILE_DEMO_TRANSACTIONS,
-        breakdown=PROFILE_DEMO_BREAKDOWN,
+        user={
+            "initials": _initials(user["name"]),
+            "name": user["name"],
+            "email": user["email"],
+            "member_since": _member_since(user["created_at"]),
+        },
+        stats=stats,
+        transactions=transactions,
+        breakdown=breakdown,
     )
 
 
